@@ -38,6 +38,10 @@ public class AuthorizedClientsController {
     public String revoke(Principal principal,
                          Model model,
                          @RequestParam(OAuth2ParameterNames.CLIENT_ID) String clientId) {
+        if (clientId == null || clientId.isBlank()) {
+            throw new AccessDeniedException("O parâmetro client_id é obrigatório.");
+        }
+
         RegisteredClient registeredClient = this.clientRepository.findByClientId(clientId);
 
         if(registeredClient == null) {

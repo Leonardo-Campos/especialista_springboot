@@ -32,6 +32,18 @@ public class AuthorizationConsentController {
             @RequestParam(OAuth2ParameterNames.SCOPE) String scope,
             @RequestParam(OAuth2ParameterNames.STATE) String state
     ) {
+        if (clientId == null || clientId.isBlank()) {
+            throw new AccessDeniedException("O parâmetro client_id é obrigatório.");
+        }
+
+        if (scope == null || scope.isBlank()) {
+            throw new AccessDeniedException("O parâmetro scope é obrigatório.");
+        }
+
+        if (state == null || state.isBlank()) {
+            throw new AccessDeniedException("O parâmetro state é obrigatório.");
+        }
+
         RegisteredClient client = this.registeredClientRepository.findByClientId(clientId);
 
         if(client == null) {

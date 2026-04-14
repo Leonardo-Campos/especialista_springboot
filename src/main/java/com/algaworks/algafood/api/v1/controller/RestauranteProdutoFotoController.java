@@ -6,6 +6,7 @@ import com.algaworks.algafood.api.v1.model.input.FotoProdutoInput;
 import com.algaworks.algafood.api.v1.openapi.controller.RestauranteProdutoFotoControllerOpenApi;
 import com.algaworks.algafood.core.security.CheckSecurity;
 import com.algaworks.algafood.domain.exception.EntidadeNaoEncontradaException;
+import com.algaworks.algafood.domain.exception.NegocioException;
 import com.algaworks.algafood.domain.model.FotoProduto;
 import com.algaworks.algafood.domain.model.Produto;
 import com.algaworks.algafood.domain.service.CadastroProdutoService;
@@ -47,21 +48,25 @@ public class RestauranteProdutoFotoController implements RestauranteProdutoFotoC
     @Override
     @PutMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public FotoProdutoModel atualizarFoto(@PathVariable Long restauranteId,
-                                          @PathVariable Long produtoId, @Valid FotoProdutoInput fotoProdutoInput) throws IOException {
-        Produto produto = cadastroProduto.buscarOuFalhar(restauranteId, produtoId);
+                                          @PathVariable Long produtoId, @Valid FotoProdutoInput fotoProdutoInput) {
+        try {
+            Produto produto = cadastroProduto.buscarOuFalhar(restauranteId, produtoId);
 
-        MultipartFile arquivo = fotoProdutoInput.getArquivo();
+            MultipartFile arquivo = fotoProdutoInput.getArquivo();
 
-        FotoProduto foto = new FotoProduto();
-        foto.setProduto(produto);
-        foto.setDescricao(fotoProdutoInput.getDescricao());
-        foto.setContentType(arquivo.getContentType());
-        foto.setTamanho(arquivo.getSize());
-        foto.setNomeArquivo(arquivo.getOriginalFilename());
+            FotoProduto foto = new FotoProduto();
+            foto.setProduto(produto);
+            foto.setDescricao(fotoProdutoInput.getDescricao());
+            foto.setContentType(arquivo.getContentType());
+            foto.setTamanho(arquivo.getSize());
+            foto.setNomeArquivo(arquivo.getOriginalFilename());
 
-        FotoProduto fotoSalva = catalogoFotoProduto.salvar(foto, arquivo.getInputStream());
+            FotoProduto fotoSalva = catalogoFotoProduto.salvar(foto, arquivo.getInputStream());
 
-        return fotoProdutoModelAssembler.toModel(fotoSalva);
+            return fotoProdutoModelAssembler.toModel(fotoSalva);
+        } catch (IOException e) {
+            throw new NegocioException("Erro ao ler o arquivo da foto do produto.", e);
+        }
     }
 
     @CheckSecurity.Restaurantes.PodeGerenciarFuncionamento

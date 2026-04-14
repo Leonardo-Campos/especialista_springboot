@@ -15,8 +15,6 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.HttpMediaTypeNotAcceptableException;
 import org.springframework.web.multipart.MultipartFile;
 
-import java.io.IOException;
-
 @SecurityRequirement(name = "security_auth")
 @Tag(name = "Produtos")
 public interface RestauranteProdutoFotoControllerOpenApi {
@@ -24,7 +22,7 @@ public interface RestauranteProdutoFotoControllerOpenApi {
     @Operation(summary = "Atualiza a foto do produto de um restaurante")
     FotoProdutoModel atualizarFoto(@Parameter(description = "Id do restaurante", example = "1", required = true) Long restauranteId,
                                    @Parameter(description = "Id do produto", example = "2", required = true) Long produtoId,
-                                   @RequestBody(required = true) FotoProdutoInput fotoProdutoInput) throws IOException;
+                                   @RequestBody(required = true) FotoProdutoInput fotoProdutoInput);
 
     @Operation(summary = "Exclui a foto do produto de um restaurante", responses = {
             @ApiResponse(responseCode = "204", description = "Foto do produto excluída"),

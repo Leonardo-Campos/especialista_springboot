@@ -84,7 +84,7 @@ public class RestauranteController implements RestauranteControllerOpenApi {
 
             return restauranteModelAssembler.toModel(cadastroRestaurante.salvar(restaurante));
         } catch (CozinhaNaoEncontradaException | CidadeNaoEncontradaException e) {
-            throw new NegocioException(e.getMessage());
+            throw new NegocioException(e.getMessage(), e);
         }
     }
 
@@ -100,7 +100,7 @@ public class RestauranteController implements RestauranteControllerOpenApi {
 
             return restauranteModelAssembler.toModel(cadastroRestaurante.salvar(restauranteAtual));
         } catch (CozinhaNaoEncontradaException | CidadeNaoEncontradaException e) {
-            throw new NegocioException(e.getMessage());
+            throw new NegocioException(e.getMessage(), e);
         }
     }
 
@@ -129,6 +129,10 @@ public class RestauranteController implements RestauranteControllerOpenApi {
     @PutMapping("/ativacoes")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public ResponseEntity<Void> ativarMultiplos(@RequestBody List<Long> restauranteIds) {
+        if (restauranteIds == null || restauranteIds.isEmpty()) {
+            throw new NegocioException("A lista de IDs de restaurantes não pode ser vazia.");
+        }
+
         try {
             cadastroRestaurante.ativar(restauranteIds);
             return ResponseEntity.noContent().build();
@@ -142,6 +146,10 @@ public class RestauranteController implements RestauranteControllerOpenApi {
     @DeleteMapping("/ativacoes")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public ResponseEntity<Void> inativarMultiplos(@RequestBody List<Long> restauranteIds) {
+        if (restauranteIds == null || restauranteIds.isEmpty()) {
+            throw new NegocioException("A lista de IDs de restaurantes não pode ser vazia.");
+        }
+
         try {
             cadastroRestaurante.inativar(restauranteIds);
             return ResponseEntity.noContent().build();
