@@ -19,8 +19,18 @@ import com.algaworks.algafood.domain.service.VendaQueryService;
 @Repository
 public class VendaQueryServiceImpl implements VendaQueryService {
 
+    private static final java.util.regex.Pattern TIME_OFFSET_PATTERN =
+            java.util.regex.Pattern.compile("^[+-]\\d{2}:\\d{2}$");
+
     @PersistenceContext
     private EntityManager manager;
+
+    private String validateTimeOffset(String timeOffset) {
+        if (timeOffset == null || !TIME_OFFSET_PATTERN.matcher(timeOffset).matches()) {
+            return "+00:00";
+        }
+        return timeOffset;
+    }
 
     @Override
     public List<VendaDiaria> consultarVendasDiarias(VendaDiariaFilter filtro, String timeOffset) {
@@ -29,10 +39,12 @@ public class VendaQueryServiceImpl implements VendaQueryService {
         var root = query.from(Pedido.class);
         var predicates = new ArrayList<Predicate>();
 
+        String sanitizedOffset = validateTimeOffset(timeOffset);
+
         var functionConvertTzDataCriacao = builder.function(
                 "convert_tz", Date.class, root.get("dataCriacao"),
                 builder.literal("+00:00"),
-                builder.literal(timeOffset));
+                builder.literal(sanitizedOffset));
 
         var functionDateDataCriacao = builder.function(
                 "date", Date.class, functionConvertTzDataCriacao);
